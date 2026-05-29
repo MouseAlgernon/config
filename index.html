@@ -1,1083 +1,825 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>wbg-albiondata-client</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600&family=Geist:wght@300;400;500;600&display=swap"
-            rel="stylesheet"
-        />
-        <style>
-            *,
-            *::before,
-            *::after {
-                box-sizing: border-box;
-                margin: 0;
-                padding: 0;
-            }
-
-            :root {
-                --bg: #0d0d0f;
-                --bg2: #111114;
-                --bg3: #17171b;
-                --bg4: #1e1e23;
-                --border: #2a2a32;
-                --border2: #34343e;
-                --text: #e8e8ec;
-                --text2: #9898a8;
-                --text3: #5a5a6a;
-                --accent: #7c6af7;
-                --accent2: #5b4fcf;
-                --accent-bg: rgba(124, 106, 247, 0.08);
-                --green: #3dd68c;
-                --green-bg: rgba(61, 214, 140, 0.08);
-                --amber: #f5a623;
-                --amber-bg: rgba(245, 166, 35, 0.08);
-                --red: #f06c6c;
-                --radius: 6px;
-                --radius2: 10px;
-            }
-
-            html {
-                scroll-behavior: smooth;
-            }
-
-            body {
-                background: var(--bg);
-                color: var(--text);
-                font-family: "Geist", system-ui, sans-serif;
-                font-size: 15px;
-                line-height: 1.6;
-                min-height: 100vh;
-            }
-
-            /* grid lines background */
-            body::before {
-                content: "";
-                position: fixed;
-                inset: 0;
-                background-image:
-                    linear-gradient(var(--border) 1px, transparent 1px),
-                    linear-gradient(90deg, var(--border) 1px, transparent 1px);
-                background-size: 48px 48px;
-                opacity: 0.18;
-                pointer-events: none;
-                z-index: 0;
-            }
-
-            /* ── layout ── */
-            nav {
-                position: sticky;
-                top: 0;
-                z-index: 100;
-                background: rgba(13, 13, 15, 0.88);
-                backdrop-filter: blur(12px);
-                -webkit-backdrop-filter: blur(12px);
-                border-bottom: 1px solid var(--border);
-                padding: 0 2rem;
-                height: 52px;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-            }
-
-            .nav-logo {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                font-family: "Geist Mono", monospace;
-                font-size: 13px;
-                font-weight: 500;
-                color: var(--text);
-                text-decoration: none;
-            }
-
-            .nav-logo .dot {
-                width: 7px;
-                height: 7px;
-                background: var(--accent);
-                border-radius: 50%;
-                flex-shrink: 0;
-            }
-
-            .nav-links {
-                display: flex;
-                gap: 1.5rem;
-                list-style: none;
-            }
-
-            .nav-links a {
-                font-size: 13px;
-                color: var(--text2);
-                text-decoration: none;
-                transition: color 0.15s;
-            }
-            .nav-links a:hover {
-                color: var(--text);
-            }
-
-            .nav-badge {
-                font-size: 11px;
-                padding: 2px 8px;
-                border-radius: 999px;
-                background: var(--accent-bg);
-                border: 1px solid rgba(124, 106, 247, 0.25);
-                color: var(--accent);
-                font-family: "Geist Mono", monospace;
-            }
-
-            main {
-                position: relative;
-                z-index: 1;
-                max-width: 860px;
-                margin: 0 auto;
-                padding: 0 2rem 6rem;
-            }
-
-            /* ── hero ── */
-            .hero {
-                padding: 5rem 0 3.5rem;
-                border-bottom: 1px solid var(--border);
-            }
-
-            .hero-eyebrow {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                font-family: "Geist Mono", monospace;
-                font-size: 11px;
-                color: var(--text3);
-                letter-spacing: 0.08em;
-                text-transform: uppercase;
-                margin-bottom: 1.25rem;
-            }
-
-            .hero-eyebrow::before {
-                content: "";
-                display: block;
-                width: 20px;
-                height: 1px;
-                background: var(--text3);
-            }
-
-            h1 {
-                font-family: "Geist Mono", monospace;
-                font-size: clamp(1.9rem, 4vw, 2.6rem);
-                font-weight: 500;
-                letter-spacing: -0.03em;
-                line-height: 1.15;
-                margin-bottom: 1rem;
-                color: var(--text);
-            }
-
-            h1 span {
-                color: var(--accent);
-            }
-
-            .hero-desc {
-                font-size: 16px;
-                color: var(--text2);
-                max-width: 520px;
-                margin-bottom: 2.5rem;
-                line-height: 1.7;
-            }
-
-            /* ── download section ── */
-            .download-section {
-                padding: 2.5rem 0;
-                border-bottom: 1px solid var(--border);
-            }
-
-            .section-label {
-                font-family: "Geist Mono", monospace;
-                font-size: 11px;
-                color: var(--text3);
-                letter-spacing: 0.08em;
-                text-transform: uppercase;
-                margin-bottom: 1.25rem;
-            }
-
-            .os-grid {
-                display: grid;
-                grid-template-columns: 1fr;
-                gap: 10px;
-            }
-
-            .os-card {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding: 14px 18px;
-                background: var(--bg3);
-                border: 1px solid var(--border);
-                border-radius: var(--radius2);
-                text-decoration: none;
-                transition:
-                    border-color 0.15s,
-                    background 0.15s;
-                cursor: pointer;
-            }
-
-            .os-card:hover {
-                border-color: var(--border2);
-                background: var(--bg4);
-            }
-
-            .os-card.primary {
-                border-color: rgba(124, 106, 247, 0.45);
-                background: rgba(124, 106, 247, 0.06);
-            }
-
-            .os-card.primary:hover {
-                border-color: rgba(124, 106, 247, 0.7);
-                background: rgba(124, 106, 247, 0.1);
-            }
-
-            .os-card-left {
-                display: flex;
-                align-items: center;
-                gap: 14px;
-            }
-
-            .os-icon {
-                width: 36px;
-                height: 36px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                background: var(--bg4);
-                border-radius: var(--radius);
-                font-size: 18px;
-                flex-shrink: 0;
-            }
-
-            .os-card.primary .os-icon {
-                background: var(--accent-bg);
-            }
-
-            .os-name {
-                font-weight: 500;
-                font-size: 14px;
-                color: var(--text);
-                margin-bottom: 2px;
-            }
-
-            .os-meta {
-                font-family: "Geist Mono", monospace;
-                font-size: 11px;
-                color: var(--text3);
-            }
-
-            .os-card.primary .os-name {
-                color: #c4bcff;
-            }
-
-            .os-badge {
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                font-size: 12px;
-                padding: 4px 10px;
-                border-radius: 999px;
-                background: var(--accent-bg);
-                border: 1px solid rgba(124, 106, 247, 0.25);
-                color: var(--accent);
-                white-space: nowrap;
-            }
-
-            .os-badge.neutral {
-                background: var(--bg4);
-                border-color: var(--border2);
-                color: var(--text2);
-            }
-
-            .detected-note {
-                display: flex;
-                align-items: center;
-                gap: 6px;
-                font-size: 12px;
-                color: var(--text3);
-                margin-top: 10px;
-                font-family: "Geist Mono", monospace;
-            }
-
-            .detected-note::before {
-                content: "↑";
-                color: var(--accent);
-            }
-
-            /* ── quick start ── */
-            .section {
-                padding: 2.5rem 0;
-                border-bottom: 1px solid var(--border);
-            }
-
-            h2 {
-                font-family: "Geist Mono", monospace;
-                font-size: 1rem;
-                font-weight: 500;
-                color: var(--text);
-                margin-bottom: 1.25rem;
-            }
-
-            .steps {
-                display: flex;
-                flex-direction: column;
-                gap: 12px;
-            }
-
-            .step {
-                display: flex;
-                gap: 16px;
-            }
-
-            .step-num {
-                font-family: "Geist Mono", monospace;
-                font-size: 11px;
-                color: var(--text3);
-                padding-top: 2px;
-                flex-shrink: 0;
-                width: 22px;
-            }
-
-            .step-body {
-                flex: 1;
-            }
-
-            .step-title {
-                font-size: 14px;
-                font-weight: 500;
-                color: var(--text);
-                margin-bottom: 6px;
-            }
-
-            .step-desc {
-                font-size: 13px;
-                color: var(--text2);
-                margin-bottom: 8px;
-            }
-
-            /* ── code blocks ── */
-            .code-block {
-                position: relative;
-                background: var(--bg2);
-                border: 1px solid var(--border);
-                border-radius: var(--radius);
-                padding: 12px 16px;
-                font-family: "Geist Mono", monospace;
-                font-size: 12.5px;
-                color: #c8c8d8;
-                overflow-x: auto;
-                line-height: 1.7;
-            }
-
-            .code-block .kw {
-                color: var(--accent);
-            }
-            .code-block .flag {
-                color: #6ec6f0;
-            }
-            .code-block .val {
-                color: var(--green);
-            }
-            .code-block .cmt {
-                color: var(--text3);
-            }
-            .code-block .prompt {
-                color: var(--text3);
-                user-select: none;
-                margin-right: 8px;
-            }
-
-            .copy-btn {
-                position: absolute;
-                top: 8px;
-                right: 8px;
-                background: var(--bg3);
-                border: 1px solid var(--border2);
-                color: var(--text3);
-                border-radius: var(--radius);
-                padding: 3px 8px;
-                font-family: "Geist Mono", monospace;
-                font-size: 10px;
-                cursor: pointer;
-                transition:
-                    color 0.15s,
-                    border-color 0.15s;
-            }
-            .copy-btn:hover {
-                color: var(--text2);
-                border-color: var(--text3);
-            }
-
-            /* ── flags table ── */
-            .flags-table {
-                width: 100%;
-                border-collapse: collapse;
-                font-size: 13px;
-            }
-
-            .flags-table th {
-                text-align: left;
-                font-family: "Geist Mono", monospace;
-                font-size: 11px;
-                color: var(--text3);
-                letter-spacing: 0.06em;
-                text-transform: uppercase;
-                padding: 0 0 10px;
-                border-bottom: 1px solid var(--border);
-            }
-
-            .flags-table td {
-                padding: 10px 0;
-                border-bottom: 1px solid var(--border);
-                vertical-align: top;
-            }
-
-            .flags-table tr:last-child td {
-                border-bottom: none;
-            }
-
-            .flag-name {
-                font-family: "Geist Mono", monospace;
-                font-size: 12px;
-                color: #6ec6f0;
-                white-space: nowrap;
-                padding-right: 24px;
-            }
-
-            .flag-type {
-                font-family: "Geist Mono", monospace;
-                font-size: 11px;
-                color: var(--text3);
-                padding-right: 24px;
-                white-space: nowrap;
-            }
-
-            .flag-desc {
-                color: var(--text2);
-            }
-
-            .flag-default {
-                font-family: "Geist Mono", monospace;
-                font-size: 11px;
-                color: var(--green);
-                white-space: nowrap;
-            }
-
-            /* ── footer ── */
-            footer {
-                position: relative;
-                z-index: 1;
-                border-top: 1px solid var(--border);
-                padding: 2rem;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                font-size: 12px;
-                color: var(--text3);
-                font-family: "Geist Mono", monospace;
-            }
-
-            footer a {
-                color: var(--text3);
-                text-decoration: none;
-            }
-            footer a:hover {
-                color: var(--text2);
-            }
-
-            .footer-links {
-                display: flex;
-                gap: 1.5rem;
-            }
-
-            /* ── tabs for install ── */
-            .tab-bar {
-                display: flex;
-                gap: 2px;
-                background: var(--bg2);
-                border: 1px solid var(--border);
-                border-radius: var(--radius);
-                padding: 3px;
-                margin-bottom: 12px;
-                width: fit-content;
-            }
-
-            .tab-btn {
-                font-family: "Geist Mono", monospace;
-                font-size: 11px;
-                padding: 5px 14px;
-                border-radius: 4px;
-                border: none;
-                background: transparent;
-                color: var(--text3);
-                cursor: pointer;
-                transition:
-                    background 0.15s,
-                    color 0.15s;
-            }
-
-            .tab-btn.active {
-                background: var(--bg4);
-                color: var(--text);
-                border: 1px solid var(--border2);
-            }
-
-            .tab-pane {
-                display: none;
-            }
-            .tab-pane.active {
-                display: block;
-            }
-
-            /* ── feature pills ── */
-            .pills {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 6px;
-                margin-top: 1.5rem;
-            }
-
-            .pill {
-                font-family: "Geist Mono", monospace;
-                font-size: 11px;
-                padding: 4px 10px;
-                border-radius: 999px;
-                background: var(--bg3);
-                border: 1px solid var(--border);
-                color: var(--text2);
-            }
-
-            /* misc */
-            .divider {
-                width: 100%;
-                height: 1px;
-                background: var(--border);
-                margin: 1.5rem 0;
-            }
-
-            @media (max-width: 600px) {
-                nav {
-                    padding: 0 1rem;
-                }
-                main {
-                    padding: 0 1rem 4rem;
-                }
-                .nav-links {
-                    display: none;
-                }
-            }
-        </style>
-    </head>
-    <body>
-        <nav>
-            <a class="nav-logo" href="#">
-                <span class="dot"></span>
-                wbg-albiondata-client
-            </a>
-            <ul class="nav-links">
-                <li><a href="#download">Download</a></li>
-                <li><a href="#quickstart">Quick start</a></li>
-                <li><a href="#flags">Flags</a></li>
-                <li>
-                    <a
-                        href="https://github.com/Henry-Tsukino/wbg-albiondata-client"
-                        target="_blank"
-                        >GitHub ↗</a
-                    >
-                </li>
-            </ul>
-            <span class="nav-badge" id="version-badge">v0.0.0</span>
-        </nav>
-
-        <main>
-            <!-- ── HERO ── -->
-            <section class="hero">
-                <div class="hero-eyebrow">CLI tool · Albion Online</div>
-                <h1>wbg-<span>albiondata</span>-client</h1>
-                <p class="hero-desc">
-                    Capture and relay Albion Online market data to the community
-                    network. Lightweight, cross-platform, and runs in the
-                    background while you play.
-                </p>
-                <div class="pills">
-                    <span class="pill">Windows</span>
-                    <span class="pill">macOS</span>
-                    <span class="pill">Linux</span>
-                    <span class="pill">CLI</span>
-                    <span class="pill">Open Source</span>
-                </div>
-            </section>
-
-            <!-- ── DOWNLOAD ── -->
-            <section class="download-section" id="download">
-                <div class="section-label">Download</div>
-                <div class="os-grid" id="os-grid">
-                    <!-- populated by JS -->
-                </div>
-                <p class="detected-note" id="detected-note"></p>
-            </section>
-
-            <!-- ── QUICK START ── -->
-            <section class="section" id="quickstart">
-                <h2>Quick start</h2>
-
-                <div class="tab-bar" id="qs-tabs">
-                    <button class="tab-btn active" data-tab="windows">
-                        Windows
-                    </button>
-                    <button class="tab-btn" data-tab="macos">macOS</button>
-                    <button class="tab-btn" data-tab="linux">Linux</button>
-                </div>
-
-                <!-- Windows -->
-                <div class="tab-pane active" id="tab-windows">
-                    <div class="steps">
-                        <div class="step">
-                            <span class="step-num">01</span>
-                            <div class="step-body">
-                                <div class="step-title">
-                                    Download the binary
-                                </div>
-                                <div class="step-desc">
-                                    Grab the latest <code>.exe</code> from the
-                                    download section above.
-                                </div>
-                            </div>
-                        </div>
-                        <div class="step">
-                            <span class="step-num">02</span>
-                            <div class="step-body">
-                                <div class="step-title">Run in terminal</div>
-                                <div class="code-block">
-                                    <button
-                                        class="copy-btn"
-                                        onclick="copyCode(this)"
-                                    >
-                                        copy
-                                    </button>
-                                    <span class="prompt">PS&gt;</span
-                                    ><span class="kw"
-                                        >.\wbg-albiondata-client.exe</span
-                                    >
-                                </div>
-                            </div>
-                        </div>
-                        <div class="step">
-                            <span class="step-num">03</span>
-                            <div class="step-body">
-                                <div class="step-title">
-                                    Launch Albion Online and play
-                                </div>
-                                <div class="step-desc">
-                                    The client will capture market data
-                                    automatically in the background. No further
-                                    action needed.
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- macOS -->
-                <div class="tab-pane" id="tab-macos">
-                    <div class="steps">
-                        <div class="step">
-                            <span class="step-num">01</span>
-                            <div class="step-body">
-                                <div class="step-title">
-                                    Download the binary
-                                </div>
-                                <div class="step-desc">
-                                    Grab the latest macOS binary from the
-                                    download section above.
-                                </div>
-                            </div>
-                        </div>
-                        <div class="step">
-                            <span class="step-num">02</span>
-                            <div class="step-body">
-                                <div class="step-title">Make it executable</div>
-                                <div class="code-block">
-                                    <button
-                                        class="copy-btn"
-                                        onclick="copyCode(this)"
-                                    >
-                                        copy
-                                    </button>
-                                    <span class="prompt">$</span
-                                    ><span class="kw">chmod</span> +x
-                                    wbg-albiondata-client-macos
-                                </div>
-                            </div>
-                        </div>
-                        <div class="step">
-                            <span class="step-num">03</span>
-                            <div class="step-body">
-                                <div class="step-title">Run</div>
-                                <div class="code-block">
-                                    <button
-                                        class="copy-btn"
-                                        onclick="copyCode(this)"
-                                    >
-                                        copy
-                                    </button>
-                                    <span class="prompt">$</span
-                                    >./wbg-albiondata-client-macos
-                                </div>
-                            </div>
-                        </div>
-                        <div class="step">
-                            <span class="step-num">04</span>
-                            <div class="step-body">
-                                <div class="step-title">macOS Gatekeeper</div>
-                                <div class="step-desc">
-                                    If macOS blocks the binary, go to
-                                    <strong
-                                        >System Settings → Privacy &
-                                        Security</strong
-                                    >
-                                    and click "Allow Anyway".
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Linux -->
-                <div class="tab-pane" id="tab-linux">
-                    <div class="steps">
-                        <div class="step">
-                            <span class="step-num">01</span>
-                            <div class="step-body">
-                                <div class="step-title">
-                                    Download the binary
-                                </div>
-                                <div class="step-desc">
-                                    Grab the latest Linux binary from the
-                                    download section above.
-                                </div>
-                            </div>
-                        </div>
-                        <div class="step">
-                            <span class="step-num">02</span>
-                            <div class="step-body">
-                                <div class="step-title">
-                                    Make it executable and run
-                                </div>
-                                <div class="code-block">
-                                    <button
-                                        class="copy-btn"
-                                        onclick="copyCode(this)"
-                                    >
-                                        copy
-                                    </button>
-                                    <span class="prompt">$</span
-                                    ><span class="kw">chmod</span> +x
-                                    wbg-albiondata-client-linux<br />
-                                    <span class="prompt">$</span
-                                    >./wbg-albiondata-client-linux
-                                </div>
-                            </div>
-                        </div>
-                        <div class="step">
-                            <span class="step-num">03</span>
-                            <div class="step-body">
-                                <div class="step-title">
-                                    Run as systemd service (optional)
-                                </div>
-                                <div class="step-desc">
-                                    To run on startup without keeping a terminal
-                                    open:
-                                </div>
-                                <div class="code-block" style="margin-top: 8px">
-                                    <button
-                                        class="copy-btn"
-                                        onclick="copyCode(this)"
-                                    >
-                                        copy
-                                    </button>
-                                    <span class="cmt"
-                                        >#
-                                        /etc/systemd/system/wbg-albiondata.service</span
-                                    ><br />
-                                    [Unit]<br />
-                                    Description=wbg-albiondata-client<br /><br />
-                                    [Service]<br />
-                                    ExecStart=<span class="val"
-                                        >/usr/local/bin/wbg-albiondata-client-linux</span
-                                    ><br />
-                                    Restart=always<br /><br />
-                                    [Install]<br />
-                                    WantedBy=<span class="val"
-                                        >multi-user.target</span
-                                    >
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ── FLAGS ── -->
-            <section class="section" id="flags">
-                <h2>Flags &amp; options</h2>
-                <table class="flags-table">
-                    <thead>
-                        <tr>
-                            <th>Flag</th>
-                            <th>Type</th>
-                            <th>Description</th>
-                            <th>Default</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td class="flag-name">--server</td>
-                            <td class="flag-type">string</td>
-                            <td class="flag-desc">Upload server URL</td>
-                            <td class="flag-default">
-                                "https://albion-online-data.com"
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="flag-name">--albion-server</td>
-                            <td class="flag-type">string</td>
-                            <td class="flag-desc">
-                                Albion game server to listen on (west / east /
-                                europe)
-                            </td>
-                            <td class="flag-default">"west"</td>
-                        </tr>
-                        <tr>
-                            <td class="flag-name">--verbose</td>
-                            <td class="flag-type">bool</td>
-                            <td class="flag-desc">
-                                Print all captured events to stdout
-                            </td>
-                            <td class="flag-default">false</td>
-                        </tr>
-                        <tr>
-                            <td class="flag-name">--minimize</td>
-                            <td class="flag-type">bool</td>
-                            <td class="flag-desc">
-                                Start minimized to system tray
-                            </td>
-                            <td class="flag-default">false</td>
-                        </tr>
-                        <tr>
-                            <td class="flag-name">--help</td>
-                            <td class="flag-type">bool</td>
-                            <td class="flag-desc">
-                                Show this help message and exit
-                            </td>
-                            <td class="flag-default">—</td>
-                        </tr>
-                        <tr>
-                            <td class="flag-name">--version</td>
-                            <td class="flag-type">bool</td>
-                            <td class="flag-desc">Print version and exit</td>
-                            <td class="flag-default">—</td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <div style="margin-top: 1.5rem">
-                    <h2>Usage examples</h2>
-                    <div class="code-block" style="margin-bottom: 10px">
-                        <button class="copy-btn" onclick="copyCode(this)">
-                            copy
-                        </button>
-                        <span class="cmt"
-                            ># Connect to EU server with verbose logging</span
-                        ><br />
-                        <span class="prompt">$</span>./wbg-albiondata-client
-                        <span class="flag">--albion-server</span>
-                        <span class="val">europe</span>
-                        <span class="flag">--verbose</span>
-                    </div>
-                    <div class="code-block">
-                        <button class="copy-btn" onclick="copyCode(this)">
-                            copy
-                        </button>
-                        <span class="cmt"
-                            ># Point to a custom upload endpoint</span
-                        ><br />
-                        <span class="prompt">$</span>./wbg-albiondata-client
-                        <span class="flag">--server</span>
-                        <span class="val"
-                            >https://your-endpoint.example.com</span
-                        >
-                    </div>
-                </div>
-            </section>
-
-            <!-- ── HOW IT WORKS ── -->
-            <section class="section">
-                <h2>How it works</h2>
-                <p
-                    style="
-                        font-size: 14px;
-                        color: var(--text2);
-                        max-width: 600px;
-                        line-height: 1.8;
-                        margin-bottom: 1.25rem;
-                    "
-                >
-                    The client listens on your local network interface for
-                    Albion Online game packets. When it detects market data —
-                    price checks, buy/sell orders — it parses and forwards the
-                    data to the community server. No account credentials are
-                    captured. Network traffic between you and the game server is
-                    not modified.
-                </p>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap">
-                    <div
-                        style="
-                            flex: 1;
-                            min-width: 200px;
-                            padding: 14px 18px;
-                            background: var(--bg3);
-                            border: 1px solid var(--border);
-                            border-radius: var(--radius2);
-                        "
-                    >
-                        <div
-                            style="
-                                font-family: &quot;Geist Mono&quot;, monospace;
-                                font-size: 11px;
-                                color: var(--text3);
-                                margin-bottom: 6px;
-                            "
-                        >
-                            CAPTURE
-                        </div>
-                        <div style="font-size: 13px; color: var(--text2)">
-                            Listens for game packets via libpcap / npcap
-                        </div>
-                    </div>
-                    <div
-                        style="
-                            flex: 1;
-                            min-width: 200px;
-                            padding: 14px 18px;
-                            background: var(--bg3);
-                            border: 1px solid var(--border);
-                            border-radius: var(--radius2);
-                        "
-                    >
-                        <div
-                            style="
-                                font-family: &quot;Geist Mono&quot;, monospace;
-                                font-size: 11px;
-                                color: var(--text3);
-                                margin-bottom: 6px;
-                            "
-                        >
-                            PARSE
-                        </div>
-                        <div style="font-size: 13px; color: var(--text2)">
-                            Decodes Albion photon protocol events
-                        </div>
-                    </div>
-                    <div
-                        style="
-                            flex: 1;
-                            min-width: 200px;
-                            padding: 14px 18px;
-                            background: var(--bg3);
-                            border: 1px solid var(--border);
-                            border-radius: var(--radius2);
-                        "
-                    >
-                        <div
-                            style="
-                                font-family: &quot;Geist Mono&quot;, monospace;
-                                font-size: 11px;
-                                color: var(--text3);
-                                margin-bottom: 6px;
-                            "
-                        >
-                            UPLOAD
-                        </div>
-                        <div style="font-size: 13px; color: var(--text2)">
-                            Sends market data to community server via HTTPS
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </main>
-
-        <footer>
-            <span>wbg-albiondata-client</span>
-            <div class="footer-links">
-                <a
-                    href="https://github.com/Henry-Tsukino/wbg-albiondata-client"
-                    target="_blank"
-                    >GitHub</a
-                >
-                <a href="https://albion-online-data.com" target="_blank"
-                    >albion-online-data.com</a
-                >
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>wbg-albiondata-client</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0d0d0f;
+    --bg2:       #111114;
+    --bg3:       #17171b;
+    --bg4:       #1e1e23;
+    --border:    #2a2a32;
+    --border2:   #34343e;
+    --text:      #e8e8ec;
+    --text2:     #9898a8;
+    --text3:     #5a5a6a;
+    --accent:    #7c6af7;
+    --accent2:   #5b4fcf;
+    --accent-bg: rgba(124,106,247,0.08);
+    --green:     #3dd68c;
+    --green-bg:  rgba(61,214,140,0.08);
+    --amber:     #f5a623;
+    --amber-bg:  rgba(245,166,35,0.08);
+    --red:       #f06c6c;
+    --radius:    6px;
+    --radius2:   10px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Geist', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* grid lines background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.18;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── layout ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,13,15,0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .nav-logo .dot {
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 13px;
+    color: var(--text2);
+    text-decoration: none;
+    transition: color .15s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    border: 1px solid rgba(124,106,247,0.25);
+    color: var(--accent);
+    font-family: 'Geist Mono', monospace;
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+  }
+
+  /* ── hero ── */
+  .hero {
+    padding: 5rem 0 3.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 20px; height: 1px;
+    background: var(--text3);
+  }
+
+  h1 {
+    font-family: 'Geist Mono', monospace;
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    font-weight: 500;
+    letter-spacing: -.03em;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+
+  h1 span { color: var(--accent); }
+
+  .hero-desc {
+    font-size: 16px;
+    color: var(--text2);
+    max-width: 520px;
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+  }
+
+  /* ── download section ── */
+  .download-section {
+    padding: 2.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+  }
+
+  .os-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .os-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius2);
+    text-decoration: none;
+    transition: border-color .15s, background .15s;
+    cursor: pointer;
+  }
+
+  .os-card:hover {
+    border-color: var(--border2);
+    background: var(--bg4);
+  }
+
+  .os-card.primary {
+    border-color: rgba(124,106,247,0.45);
+    background: rgba(124,106,247,0.06);
+  }
+
+  .os-card.primary:hover {
+    border-color: rgba(124,106,247,0.7);
+    background: rgba(124,106,247,0.10);
+  }
+
+  .os-card-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .os-icon {
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg4);
+    border-radius: var(--radius);
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .os-card.primary .os-icon {
+    background: var(--accent-bg);
+  }
+
+  .os-name {
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .os-meta {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .os-card.primary .os-name { color: #c4bcff; }
+
+  .os-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    border: 1px solid rgba(124,106,247,0.25);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .os-badge.neutral {
+    background: var(--bg4);
+    border-color: var(--border2);
+    color: var(--text2);
+  }
+
+  .detected-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 10px;
+    font-family: 'Geist Mono', monospace;
+  }
+
+  .detected-note::before {
+    content: '↑';
+    color: var(--accent);
+  }
+
+  /* ── quick start ── */
+  .section {
+    padding: 2.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h2 {
+    font-family: 'Geist Mono', monospace;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .step {
+    display: flex;
+    gap: 16px;
+  }
+
+  .step-num {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    padding-top: 2px;
+    flex-shrink: 0;
+    width: 22px;
+  }
+
+  .step-body { flex: 1; }
+
+  .step-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .step-desc {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+
+  /* ── code blocks ── */
+  .code-block {
+    position: relative;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 12.5px;
+    color: #c8c8d8;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+
+  .code-block .kw { color: var(--accent); }
+  .code-block .flag { color: #6ec6f0; }
+  .code-block .val { color: var(--green); }
+  .code-block .cmt { color: var(--text3); }
+  .code-block .prompt { color: var(--text3); user-select: none; margin-right: 8px; }
+
+  .copy-btn {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text3);
+    border-radius: var(--radius);
+    padding: 3px 8px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+  }
+  .copy-btn:hover { color: var(--text2); border-color: var(--text3); }
+
+  /* ── flags table ── */
+  .flags-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .flags-table th {
+    text-align: left;
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 0 0 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .flags-table td {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .flags-table tr:last-child td { border-bottom: none; }
+
+  .flag-name {
+    font-family: 'Geist Mono', monospace;
+    font-size: 12px;
+    color: #6ec6f0;
+    white-space: nowrap;
+    padding-right: 24px;
+  }
+
+  .flag-type {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    padding-right: 24px;
+    white-space: nowrap;
+  }
+
+  .flag-desc { color: var(--text2); }
+
+  .flag-default {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    white-space: nowrap;
+  }
+
+  /* ── footer ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text3);
+    font-family: 'Geist Mono', monospace;
+  }
+
+  footer a { color: var(--text3); text-decoration: none; }
+  footer a:hover { color: var(--text2); }
+
+  .footer-links { display: flex; gap: 1.5rem; }
+
+  /* ── tabs for install ── */
+  .tab-bar {
+    display: flex;
+    gap: 2px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 3px;
+    margin-bottom: 12px;
+    width: fit-content;
+  }
+
+  .tab-btn {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    padding: 5px 14px;
+    border-radius: 4px;
+    border: none;
+    background: transparent;
+    color: var(--text3);
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+
+  .tab-btn.active {
+    background: var(--bg4);
+    color: var(--text);
+    border: 1px solid var(--border2);
+  }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* ── feature pills ── */
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 1.5rem;
+  }
+
+  .pill {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+  }
+
+  /* misc */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+    margin: 1.5rem 0;
+  }
+
+  @media (max-width: 600px) {
+    nav { padding: 0 1rem; }
+    main { padding: 0 1rem 4rem; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">
+    <span class="dot"></span>
+    wbg-albiondata-client
+  </a>
+  <ul class="nav-links">
+    <li><a href="#download">Download</a></li>
+    <li><a href="#quickstart">Quick start</a></li>
+    <li><a href="#flags">Flags</a></li>
+    <li><a href="https://github.com/Henry-Tsukino/wbg-albiondata-client" target="_blank">GitHub ↗</a></li>
+  </ul>
+  <span class="nav-badge" id="version-badge">v0.0.0</span>
+</nav>
+
+<main>
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <div class="hero-eyebrow">CLI tool · Albion Online</div>
+    <h1>wbg-<span>albiondata</span>-client</h1>
+    <p class="hero-desc">
+      Capture and relay Albion Online market data to the community network.
+      Lightweight, cross-platform, and runs in the background while you play.
+    </p>
+    <div class="pills">
+      <span class="pill">Windows</span>
+      <span class="pill">macOS</span>
+      <span class="pill">Linux</span>
+      <span class="pill">CLI</span>
+      <span class="pill">Open Source</span>
+    </div>
+  </section>
+
+  <!-- ── DOWNLOAD ── -->
+  <section class="download-section" id="download">
+    <div class="section-label">Download</div>
+    <div class="os-grid" id="os-grid">
+      <!-- populated by JS -->
+    </div>
+    <p class="detected-note" id="detected-note"></p>
+  </section>
+
+  <!-- ── QUICK START ── -->
+  <section class="section" id="quickstart">
+    <h2>Quick start</h2>
+
+    <div class="tab-bar" id="qs-tabs">
+      <button class="tab-btn active" data-tab="windows">Windows</button>
+      <button class="tab-btn" data-tab="macos">macOS</button>
+      <button class="tab-btn" data-tab="linux">Linux</button>
+    </div>
+
+    <!-- Windows -->
+    <div class="tab-pane active" id="tab-windows">
+      <div class="steps">
+        <div class="step">
+          <span class="step-num">01</span>
+          <div class="step-body">
+            <div class="step-title">Download the binary</div>
+            <div class="step-desc">Grab the latest <code>.exe</code> from the download section above.</div>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">02</span>
+          <div class="step-body">
+            <div class="step-title">Run in terminal</div>
+            <div class="code-block">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="prompt">PS&gt;</span><span class="kw">.\wbg-albiondata-client.exe</span>
             </div>
-        </footer>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">03</span>
+          <div class="step-body">
+            <div class="step-title">Launch Albion Online and play</div>
+            <div class="step-desc">The client will capture market data automatically in the background. No further action needed.</div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-        <script>
-            // ── OS detection ─────────────────────────────────────────────
-            function detectOS() {
-                const ua = navigator.userAgent;
-                if (/Windows/i.test(ua)) return "windows";
-                if (/Mac OS X|macOS/i.test(ua)) return "macos";
-                if (/Linux|Ubuntu|Debian|Fedora/i.test(ua)) return "linux";
-                return null;
-            }
+    <!-- macOS -->
+    <div class="tab-pane" id="tab-macos">
+      <div class="steps">
+        <div class="step">
+          <span class="step-num">01</span>
+          <div class="step-body">
+            <div class="step-title">Download the binary</div>
+            <div class="step-desc">Grab the latest macOS binary from the download section above.</div>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">02</span>
+          <div class="step-body">
+            <div class="step-title">Make it executable</div>
+            <div class="code-block">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="prompt">$</span><span class="kw">chmod</span> +x wbg-albiondata-client-macos
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">03</span>
+          <div class="step-body">
+            <div class="step-title">Run</div>
+            <div class="code-block">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="prompt">$</span>./wbg-albiondata-client-macos
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">04</span>
+          <div class="step-body">
+            <div class="step-title">macOS Gatekeeper</div>
+            <div class="step-desc">If macOS blocks the binary, go to <strong>System Settings → Privacy & Security</strong> and click "Allow Anyway".</div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-            // ── Download data ─────────────────────────────────────────────
-            // Replace href values with your real GitHub releases URLs
-            const downloads = [
-                {
-                    id: "windows",
-                    name: "Windows",
-                    arch: "x64 · .exe",
-                    icon: "⊞",
-                    href: "https://github.com/Henry-Tsukino/wbg-albiondata-client/releases/latest/download/wbg-albiondata-client-windows-amd64.exe",
-                },
-                {
-                    id: "macos",
-                    name: "macOS",
-                    arch: "Apple Silicon + Intel",
-                    icon: "",
-                    href: "https://github.com/Henry-Tsukino/wbg-albiondata-client/releases/latest/download/wbg-albiondata-client-macos",
-                },
-                {
-                    id: "linux",
-                    name: "Linux",
-                    arch: "x64 · ELF binary",
-                    icon: "🐧",
-                    href: "https://github.com/Henry-Tsukino/wbg-albiondata-client/releases/latest/download/wbg-albiondata-client-linux-amd64",
-                },
-            ];
+    <!-- Linux -->
+    <div class="tab-pane" id="tab-linux">
+      <div class="steps">
+        <div class="step">
+          <span class="step-num">01</span>
+          <div class="step-body">
+            <div class="step-title">Download the binary</div>
+            <div class="step-desc">Grab the latest Linux binary from the download section above.</div>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">02</span>
+          <div class="step-body">
+            <div class="step-title">Make it executable and run</div>
+            <div class="code-block">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="prompt">$</span><span class="kw">chmod</span> +x wbg-albiondata-client-linux<br>
+              <span class="prompt">$</span>./wbg-albiondata-client-linux
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step-num">03</span>
+          <div class="step-body">
+            <div class="step-title">Run as systemd service (optional)</div>
+            <div class="step-desc">To run on startup without keeping a terminal open:</div>
+            <div class="code-block" style="margin-top:8px">
+              <button class="copy-btn" onclick="copyCode(this)">copy</button>
+              <span class="cmt"># /etc/systemd/system/wbg-albiondata.service</span><br>
+              [Unit]<br>
+              Description=wbg-albiondata-client<br><br>
+              [Service]<br>
+              ExecStart=<span class="val">/usr/local/bin/wbg-albiondata-client-linux</span><br>
+              Restart=always<br><br>
+              [Install]<br>
+              WantedBy=<span class="val">multi-user.target</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-            function renderDownloads() {
-                const detected = detectOS();
-                const grid = document.getElementById("os-grid");
-                const note = document.getElementById("detected-note");
+  <!-- ── FLAGS ── -->
+  <section class="section" id="flags">
+    <h2>Flags &amp; options</h2>
+    <table class="flags-table">
+      <thead>
+        <tr>
+          <th>Flag</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="flag-name">--server</td>
+          <td class="flag-type">string</td>
+          <td class="flag-desc">Upload server URL</td>
+          <td class="flag-default">"https://albion-online-data.com"</td>
+        </tr>
+        <tr>
+          <td class="flag-name">--albion-server</td>
+          <td class="flag-type">string</td>
+          <td class="flag-desc">Albion game server to listen on (west / east / europe)</td>
+          <td class="flag-default">"west"</td>
+        </tr>
+        <tr>
+          <td class="flag-name">--verbose</td>
+          <td class="flag-type">bool</td>
+          <td class="flag-desc">Print all captured events to stdout</td>
+          <td class="flag-default">false</td>
+        </tr>
+        <tr>
+          <td class="flag-name">--minimize</td>
+          <td class="flag-type">bool</td>
+          <td class="flag-desc">Start minimized to system tray</td>
+          <td class="flag-default">false</td>
+        </tr>
+        <tr>
+          <td class="flag-name">--help</td>
+          <td class="flag-type">bool</td>
+          <td class="flag-desc">Show this help message and exit</td>
+          <td class="flag-default">—</td>
+        </tr>
+        <tr>
+          <td class="flag-name">--version</td>
+          <td class="flag-type">bool</td>
+          <td class="flag-desc">Print version and exit</td>
+          <td class="flag-default">—</td>
+        </tr>
+      </tbody>
+    </table>
 
-                // Sort: detected OS first
-                const sorted = detected
-                    ? [...downloads].sort(
-                          (a, b) => (b.id === detected) - (a.id === detected),
-                      )
-                    : downloads;
+    <div style="margin-top: 1.5rem;">
+      <h2>Usage examples</h2>
+      <div class="code-block" style="margin-bottom: 10px">
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        <span class="cmt"># Connect to EU server with verbose logging</span><br>
+        <span class="prompt">$</span>./wbg-albiondata-client <span class="flag">--albion-server</span> <span class="val">europe</span> <span class="flag">--verbose</span>
+      </div>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        <span class="cmt"># Point to a custom upload endpoint</span><br>
+        <span class="prompt">$</span>./wbg-albiondata-client <span class="flag">--server</span> <span class="val">https://your-endpoint.example.com</span>
+      </div>
+    </div>
+  </section>
 
-                grid.innerHTML = sorted
-                    .map((d) => {
-                        const isPrimary = d.id === detected;
-                        return `
-      <a class="os-card${isPrimary ? " primary" : ""}" href="${d.href}">
+  <!-- ── HOW IT WORKS ── -->
+  <section class="section">
+    <h2>How it works</h2>
+    <p style="font-size:14px; color: var(--text2); max-width:600px; line-height:1.8; margin-bottom:1.25rem;">
+      The client listens on your local network interface for Albion Online game packets. When it detects market data — price checks, buy/sell orders — it parses and forwards the data to the community server. No account credentials are captured. Network traffic between you and the game server is not modified.
+    </p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <div style="flex:1; min-width:200px; padding:14px 18px; background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius2);">
+        <div style="font-family:'Geist Mono',monospace; font-size:11px; color:var(--text3); margin-bottom:6px">CAPTURE</div>
+        <div style="font-size:13px; color:var(--text2)">Listens for game packets via libpcap / npcap</div>
+      </div>
+      <div style="flex:1; min-width:200px; padding:14px 18px; background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius2);">
+        <div style="font-family:'Geist Mono',monospace; font-size:11px; color:var(--text3); margin-bottom:6px">PARSE</div>
+        <div style="font-size:13px; color:var(--text2)">Decodes Albion photon protocol events</div>
+      </div>
+      <div style="flex:1; min-width:200px; padding:14px 18px; background:var(--bg3); border:1px solid var(--border); border-radius:var(--radius2);">
+        <div style="font-family:'Geist Mono',monospace; font-size:11px; color:var(--text3); margin-bottom:6px">UPLOAD</div>
+        <div style="font-size:13px; color:var(--text2)">Sends market data to community server via HTTPS</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span>wbg-albiondata-client</span>
+  <div class="footer-links">
+    <a href="https://github.com/Henry-Tsukino/wbg-albiondata-client" target="_blank">GitHub</a>
+    <a href="https://albion-online-data.com" target="_blank">albion-online-data.com</a>
+  </div>
+</footer>
+
+<script>
+// ── OS detection ─────────────────────────────────────────────
+function detectOS() {
+  const ua = navigator.userAgent;
+  if (/Windows/i.test(ua)) return 'windows';
+  if (/Mac OS X|macOS/i.test(ua)) return 'macos';
+  if (/Linux|Ubuntu|Debian|Fedora/i.test(ua)) return 'linux';
+  return null;
+}
+
+// ── Download data ─────────────────────────────────────────────
+// Replace href values with your real GitHub releases URLs
+const downloads = [
+  {
+    id: 'windows',
+    name: 'Windows',
+    arch: 'x64 · .exe',
+    icon: '⊞',
+    href: 'https://github.com/Henry-Tsukino/wbg-albiondata-client/releases/latest/download/wbg-albiondata-client-windows-amd64.exe',
+  },
+  {
+    id: 'macos',
+    name: 'macOS',
+    arch: 'Apple Silicon + Intel',
+    icon: '',
+    href: 'https://github.com/Henry-Tsukino/wbg-albiondata-client/releases/latest/download/wbg-albiondata-client-macos',
+  },
+  {
+    id: 'linux',
+    name: 'Linux',
+    arch: 'x64 · ELF binary',
+    icon: '🐧',
+    href: 'https://github.com/Henry-Tsukino/wbg-albiondata-client/releases/latest/download/wbg-albiondata-client-linux-amd64',
+  },
+];
+
+function renderDownloads() {
+  const detected = detectOS();
+  const grid = document.getElementById('os-grid');
+  const note = document.getElementById('detected-note');
+
+  // Sort: detected OS first
+  const sorted = detected
+    ? [...downloads].sort((a, b) => (b.id === detected) - (a.id === detected))
+    : downloads;
+
+  grid.innerHTML = sorted.map(d => {
+    const isPrimary = d.id === detected;
+    return `
+      <a class="os-card${isPrimary ? ' primary' : ''}" href="${d.href}">
         <div class="os-card-left">
           <div class="os-icon">${d.icon}</div>
           <div>
@@ -1085,80 +827,63 @@
             <div class="os-meta">${d.arch}</div>
           </div>
         </div>
-        <span class="os-badge${isPrimary ? "" : " neutral"}">
-          ${isPrimary ? "↓ Download" : "Download"}
+        <span class="os-badge${isPrimary ? '' : ' neutral'}">
+          ${isPrimary ? '↓ Download' : 'Download'}
         </span>
       </a>
     `;
-                    })
-                    .join("");
+  }).join('');
 
-                if (detected) {
-                    const name = downloads.find((d) => d.id === detected)?.name;
-                    note.textContent = `${name} detected — showing your platform first`;
-                }
-            }
+  if (detected) {
+    const name = downloads.find(d => d.id === detected)?.name;
+    note.textContent = `${name} detected — showing your platform first`;
+  }
+}
 
-            renderDownloads();
+renderDownloads();
 
-            // ── Fetch latest version from GitHub ─────────────────────────
-            async function fetchVersion() {
-                try {
-                    const r = await fetch(
-                        "https://api.github.com/repos/Henry-Tsukino/wbg-albiondata-client/releases/latest",
-                    );
-                    if (!r.ok) return;
-                    const data = await r.json();
-                    if (data.tag_name) {
-                        document.getElementById("version-badge").textContent =
-                            data.tag_name;
-                    }
-                } catch {}
-            }
-            fetchVersion();
+// ── Fetch latest version from GitHub ─────────────────────────
+async function fetchVersion() {
+  try {
+    const r = await fetch('https://api.github.com/repos/Henry-Tsukino/wbg-albiondata-client/releases/latest');
+    if (!r.ok) return;
+    const data = await r.json();
+    if (data.tag_name) {
+      document.getElementById('version-badge').textContent = data.tag_name;
+    }
+  } catch {}
+}
+fetchVersion();
 
-            // ── Install tabs ──────────────────────────────────────────────
-            const detected = detectOS();
-            if (detected) {
-                document
-                    .querySelectorAll(".tab-btn")
-                    .forEach((b) => b.classList.remove("active"));
-                document
-                    .querySelectorAll(".tab-pane")
-                    .forEach((p) => p.classList.remove("active"));
-                const btn = document.querySelector(`[data-tab="${detected}"]`);
-                const pane = document.getElementById(`tab-${detected}`);
-                if (btn) btn.classList.add("active");
-                if (pane) pane.classList.add("active");
-            }
+// ── Install tabs ──────────────────────────────────────────────
+const detected = detectOS();
+if (detected) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  const btn = document.querySelector(`[data-tab="${detected}"]`);
+  const pane = document.getElementById(`tab-${detected}`);
+  if (btn) btn.classList.add('active');
+  if (pane) pane.classList.add('active');
+}
 
-            document.querySelectorAll(".tab-btn").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    document
-                        .querySelectorAll(".tab-btn")
-                        .forEach((b) => b.classList.remove("active"));
-                    document
-                        .querySelectorAll(".tab-pane")
-                        .forEach((p) => p.classList.remove("active"));
-                    btn.classList.add("active");
-                    document
-                        .getElementById("tab-" + btn.dataset.tab)
-                        .classList.add("active");
-                });
-            });
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
 
-            // ── Copy buttons ──────────────────────────────────────────────
-            function copyCode(btn) {
-                const block = btn.parentElement;
-                const text = block.innerText
-                    .replace(/^copy\n/, "")
-                    .replace(/^\$ /gm, "")
-                    .trim();
-                navigator.clipboard.writeText(text).then(() => {
-                    btn.textContent = "copied!";
-                    setTimeout(() => (btn.textContent = "copy"), 1500);
-                });
-            }
-        </script>
-    </body>
+// ── Copy buttons ──────────────────────────────────────────────
+function copyCode(btn) {
+  const block = btn.parentElement;
+  const text = block.innerText.replace(/^copy\n/, '').replace(/^\$ /gm, '').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copied!';
+    setTimeout(() => btn.textContent = 'copy', 1500);
+  });
+}
+</script>
+</body>
 </html>
